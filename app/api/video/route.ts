@@ -9,7 +9,7 @@ export async function POST(req: NextRequest) {
     if (model && !["agnes", "agnes-video-2.5-flash", "agnes-video-2.5"].includes(model)) {
       return Response.json({ error: "This video model is not connected. Select Agnes." }, { status: 422 });
     }
-    if (!Number.isInteger(duration) || duration < 2 || duration > 30) return Response.json({ error: "Duration must be an integer from 2 to 30 seconds." }, { status: 422 });
+    if (!Number.isInteger(duration) || duration < 4 || duration > 12) return Response.json({ error: "Duration must be an integer from 4 to 12 seconds." }, { status: 422 });
     const form = new FormData();
     form.set("prompt", prompt.trim()); form.set("duration", String(duration)); form.set("mode", "t2v");
     const res = await agnesFetch("tasks/simple", { method: "POST", body: form });

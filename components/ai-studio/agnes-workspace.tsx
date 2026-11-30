@@ -110,7 +110,7 @@ export function AgnesWorkspace({ initialKind = "simple" }: { initialKind?: Kind 
         <label className="block">{kind === "anchor" ? "Presenter script" : kind === "manuscript" ? "Manuscript" : kind === "poetry" ? "Poem" : "Description"}<textarea name={fieldNames[kind]} required rows={5} maxLength={kind === "simple_image" ? 5000 : 10000} className={fieldClass} /></label>
         {kind === "simple" && <>
           <label className="block">Video mode<select name="mode" value={mode} onChange={e => setMode(e.target.value)} className={fieldClass}><option value="t2v">Text to video</option><option value="i2v">Image to video</option><option value="ti2vid">Reference images</option><option value="keyframes">First and last frames</option></select></label>
-          <label className="block">Duration (seconds)<input name="duration" type="number" min={2} max={30} defaultValue={5} className={fieldClass} /></label>
+          <label className="block">Duration (seconds)<input name="duration" type="number" min={4} max={12} defaultValue={5} className={fieldClass} /></label>
           {["i2v", "ti2vid"].includes(mode) && <label className="block">Reference images<input className={fieldClass} type="file" name="reference_images" accept="image/png,image/jpeg,image/webp" multiple required /></label>}
           {mode === "keyframes" && <><label className="block">First frame<input className={fieldClass} type="file" name="first_frame_image" accept="image/*" required /></label><label className="block">Last frame (optional)<input className={fieldClass} type="file" name="last_frame_image" accept="image/*" /></label></>}
         </>}

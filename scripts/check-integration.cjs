@@ -21,6 +21,8 @@ async function post(route, body, expected) {
   await post('video', { prompt: '' }, 400);
   await post('video', { prompt: 'A moving red ball', model: 'wan' }, 422);
   await post('video', { prompt: 'A moving red ball', model: 'agnes', duration: 0 }, 422);
+  await post('video', { prompt: 'A moving red ball', model: 'agnes', duration: 3 }, 422);
+  await post('video', { prompt: 'A moving red ball', model: 'agnes', duration: 13 }, 422);
   await post('image', { prompt: 'A red ball', model: 'flux' }, 422);
   await post('audio', { text: 'Hello', model: 'kokoro' }, 422);
   await post('chat', { messages: [] }, 400);
