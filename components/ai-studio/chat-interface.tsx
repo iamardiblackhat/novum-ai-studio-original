@@ -1,4 +1,5 @@
 "use client";
+import { waitForAgnesTask } from "@/lib/agnes-client";
 
 import { useState, useRef, useEffect, useCallback } from "react";
 import {
@@ -87,11 +88,11 @@ interface ChatInterfaceProps {
 }
 
 export function ChatInterface({
-  models,
+  models: suppliedModels,
   defaultModel,
   placeholder = "Type your command...",
   systemPrompt,
-  showAttachments = true,
+  showAttachments = false,
   apiEndpoint = "chat",
   welcomeTitle = "AI Command Console",
   welcomeDescription = "Production interface for high-performance neural model orchestration.",
@@ -99,10 +100,22 @@ export function ChatInterface({
   onResponse,
   children,
 }: ChatInterfaceProps) {
+  const [localChoices, setLocalChoices] = useState<Model[]>([]);
+  const models = apiEndpoint === "chat" ? [
+    { id: "auto-local", name: "Local · prefer LM Studio Gemma", provider: "local" },
+    ...localChoices,
+    ...suppliedModels.filter(m => m.requiresKey && m.provider === "openrouter"),
+  ] : suppliedModels;
+  useEffect(() => {
+    if (apiEndpoint !== "chat") return;
+    fetch("/api/connections").then(r => r.json()).then(data => {
+      setLocalChoices(["lmstudio", "ollama"].flatMap(provider => (data[provider]?.models || []).map((id: string) => ({ id: `${provider}/${id}`, name: `${provider} · ${id}`, provider }))));
+    }).catch(() => {});
+  }, [apiEndpoint]);
   const [messages, setMessages] = useState<Message[]>([]);
   const [input, setInput] = useState("");
   const [selectedModel, setSelectedModel] = useState(
-    defaultModel || models[0]?.id || "google/gemma-4-26b-a4b-it:free",
+    apiEndpoint === "chat" ? "auto-local" : defaultModel || models[0]?.id || "agnes",
   );
   const [isLoading, setIsLoading] = useState(false);
   const [apiKeys, setApiKeys] = useState<Record<string, string>>({});
@@ -190,7 +203,7 @@ export function ChatInterface({
   };
 
   const handleSend = async () => {
-    if (!input.trim() && pendingAttachments.length === 0) return;
+    if (isLoading || (!input.trim() && pendingAttachments.length === 0)) return;
 
     const userMessage: Message = {
       id: Math.random().toString(36).substring(7),
@@ -239,11 +252,13 @@ export function ChatInterface({
         }),
       });
 
-      const data = await res.json();
+      let data = await res.json();
       if (!res.ok || data.error) {
         throw new Error(data.error || `Status ${res.status}`);
       }
 
+      if (data.task_id && !data.url) data = { ...data, ...await waitForAgnesTask(data.task_id) };
+      if (apiEndpoint !== "chat" && !data.url) throw new Error("The provider returned no media file.");
       if (onResponse) onResponse(data);
 
       setMessages((prev) => [

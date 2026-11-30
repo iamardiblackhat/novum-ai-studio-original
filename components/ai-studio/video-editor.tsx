@@ -1,281 +1,97 @@
 "use client";
+import { ChangeEvent, useEffect, useRef, useState } from "react";
 
-import { useState, useRef } from "react";
-import {
-  Play,
-  Pause,
-  Scissors,
-  Trash2,
-  Film,
-  Upload,
-  Sparkles,
-  Timer,
-  Music4,
-  AudioLines,
-  Save,
-  PlusCircle,
-} from "lucide-react";
-import { Button } from "@/components/ui/button";
-import { Card } from "@/components/ui/card";
-import { Badge } from "@/components/ui/badge";
-import { ScrollArea } from "@/components/ui/scroll-area";
-import { Textarea } from "@/components/ui/textarea";
-import { cn } from "@/lib/utils";
-
-interface MediaTrack {
-  id: string;
-  name: string;
-  url: string;
-  duration: number;
-  startTime: number;
-  type: "visual" | "audio";
-}
-
+interface Clip { id: string; name: string; url: string; duration: number; start: number; end: number }
 export function VideoEditor() {
-  const [tracks, setTracks] = useState<MediaTrack[]>([
-    {
-      id: "t1",
-      name: "Primary Clip",
-      url: "",
-      duration: 15,
-      startTime: 0,
-      type: "visual",
-    },
-    {
-      id: "t2",
-      name: "Ambient Track",
-      url: "",
-      duration: 30,
-      startTime: 0,
-      type: "audio",
-    },
-  ]);
-  const [isPlaying, setIsPlaying] = useState(false);
-  const [currentTime] = useState(0);
-  const fileInputRef = useRef<HTMLInputElement>(null);
-
-  const togglePlay = () => setIsPlaying(!isPlaying);
-
-  const totalDuration = Math.max(
-    ...tracks.map((t) => t.startTime + t.duration),
-    30,
-  );
-
-  const deleteTrack = (id: string) => {
-    setTracks((prev) => prev.filter((t) => t.id !== id));
-  };
-
-  return (
-    <div className="h-full flex flex-col gap-4 bg-background">
-      <div className="flex-1 flex flex-col lg:flex-row gap-4 min-h-0">
-        {/* Monitor */}
-        <div className="flex-[1.5] flex flex-col gap-4 min-w-0">
-          <Card className="flex-1 relative rounded border bg-black shadow-sm group overflow-hidden flex items-center justify-center">
-            <video className="max-h-full max-w-full object-contain">
-              
-            </video>
-
-            <div className="absolute bottom-4 left-4 right-4 flex items-center justify-between">
-              <div className="flex items-center gap-3">
-                <Button
-                  size="icon"
-                  onClick={togglePlay}
-                  className="h-10 w-10 rounded-full shadow-lg"
-                  aria-label={isPlaying ? "Pause" : "Play"}
-                >
-                  {isPlaying ? (
-                    <Pause size={20} />
-                  ) : (
-                    <Play size={20} className="ml-0.5" />
-                  )}
-                </Button>
-                <div className="text-white font-bold uppercase text-[10px] tracking-widest">
-                  00:00:{currentTime.toFixed(0).padStart(2, "0")} / 00:00:
-                  {totalDuration.toFixed(0).padStart(2, "0")}
-                </div>
-              </div>
-              <Badge className="bg-primary text-primary-foreground font-black text-[8px] uppercase">
-                Master Output
-              </Badge>
-            </div>
-          </Card>
-
-          {/* Import */}
-          <Card className="p-3 border bg-muted/20 rounded-lg flex items-center gap-4">
-            <span className="text-[10px] font-bold uppercase tracking-widest opacity-40">
-              Import Hub
-            </span>
-            <div className="h-4 w-px bg-border" />
-            <Button
-              variant="outline"
-              size="sm"
-              className="h-8 text-[9px] font-bold uppercase"
-              onClick={() => fileInputRef.current?.click()}
-              aria-label="Upload media"
-            >
-              <Upload size={12} className="mr-1.5" /> Media
-              <input
-                type="file"
-                ref={fileInputRef}
-                className="hidden"
-                multiple
-              />
-            </Button>
-            <Button
-              variant="outline"
-              size="sm"
-              className="h-8 text-[9px] font-bold uppercase"
-              aria-label="Import from cloud"
-            >
-              <PlusCircle size={12} className="mr-1.5" /> Library
-            </Button>
-          </Card>
-        </div>
-
-        {/* Tools */}
-        <div className="flex-1 flex flex-col gap-4">
-          <Card className="p-4 border bg-card/50 shadow-sm space-y-4">
-            <div className="flex items-center gap-2">
-              <Sparkles size={14} className="text-primary" />
-              <span className="text-[10px] font-bold uppercase tracking-widest">
-                Neural Director
-              </span>
-            </div>
-            <Textarea
-              placeholder="Apply beat-sync, color grade, or subtitles..."
-              className="min-h-[80px] text-xs font-medium border-2"
-            />
-            <Button
-              className="w-full h-10 font-bold uppercase text-[10px]"
-              aria-label="Align and render"
-            >
-              Align & Render
-            </Button>
-          </Card>
-
-          <Card className="flex-1 flex flex-col border bg-card shadow-sm overflow-hidden">
-            <div className="px-4 py-2 border-b bg-muted/30 flex items-center justify-between">
-              <div className="flex items-center gap-2">
-                <AudioLines size={14} className="text-primary" />
-                <span className="text-[10px] font-bold uppercase tracking-widest">
-                  Signal Layers
-                </span>
-              </div>
-              <Badge variant="outline" className="text-[8px] font-bold">
-                {tracks.length} ACTORS
-              </Badge>
-            </div>
-            <ScrollArea className="flex-1">
-              <div className="p-2 space-y-1">
-                {tracks.map((t) => (
-                  <div
-                    key={t.id}
-                    className="flex items-center gap-3 p-2 rounded border bg-background group"
-                  >
-                    <div className="h-8 w-10 rounded bg-muted flex items-center justify-center shrink-0">
-                      {t.type === "visual" ? (
-                        <Film size={14} />
-                      ) : (
-                        <Music4 size={14} />
-                      )}
-                    </div>
-                    <div className="flex-1 min-w-0">
-                      <p className="text-[10px] font-bold uppercase truncate">
-                        {t.name}
-                      </p>
-                    </div>
-                    <div className="flex gap-1 opacity-0 group-hover:opacity-100 transition-opacity">
-                      <Button
-                        variant="ghost"
-                        size="icon"
-                        className="h-7 w-7"
-                        aria-label="Split track"
-                      >
-                        <Scissors size={12} />
-                      </Button>
-                      <Button
-                        variant="ghost"
-                        size="icon"
-                        className="h-7 w-7 text-rose-500"
-                        onClick={() => deleteTrack(t.id)}
-                        aria-label="Delete track"
-                      >
-                        <Trash2 size={12} />
-                      </Button>
-                    </div>
-                  </div>
-                ))}
-              </div>
-            </ScrollArea>
-          </Card>
-        </div>
-      </div>
-
-      {/* Timeline */}
-      <Card className="h-[280px] border bg-background shadow-sm flex flex-col overflow-hidden">
-        <div className="px-4 py-2 border-b flex items-center justify-between bg-muted/10">
-          <div className="flex items-center gap-4">
-            <Timer size={14} className="text-primary" />
-            <span className="text-[10px] font-bold uppercase tracking-widest">
-              Temporal Axis
-            </span>
-          </div>
-          <Button
-            size="sm"
-            className="h-8 font-bold uppercase text-[9px] px-6"
-            aria-label="Export production"
-          >
-            <Save size={12} className="mr-2" /> Master & Export
-          </Button>
-        </div>
-
-        <div className="flex-1 relative overflow-hidden flex flex-col bg-muted/5">
-          <div className="h-6 border-b bg-muted/5 flex items-end px-4 gap-20">
-            {[0, 5, 10, 15, 20, 25, 30].map((s) => (
-              <div key={`tick-${s}`} className="flex flex-col items-start pb-1">
-                <div className="h-1.5 w-px bg-border" />
-                <span className="text-[7px] font-bold opacity-30">{s}S</span>
-              </div>
-            ))}
-          </div>
-
-          <ScrollArea className="flex-1">
-            <div className="p-4 space-y-2 relative" style={{ width: "150%" }}>
-              {/* Playhead */}
-              <div
-                className="absolute top-0 bottom-0 w-px bg-primary z-50 pointer-events-none transition-all"
-                style={{ left: `${(currentTime / 30) * 100}%` }}
-              >
-                <div className="absolute top-0 -left-1 h-2 w-2 rotate-45 bg-primary" />
-              </div>
-
-              {tracks.map((t) => (
-                <div
-                  key={`timeline-${t.id}`}
-                  className="h-10 bg-muted/20 rounded border flex items-center px-4 relative"
-                >
-                  <div
-                    className={cn(
-                      "absolute top-1 bottom-1 rounded border-2 shadow-sm flex items-center px-3",
-                      t.type === "visual"
-                        ? "bg-primary/10 border-primary/30"
-                        : "bg-emerald-500/10 border-emerald-500/30",
-                    )}
-                    style={{
-                      left: `${(t.startTime / 30) * 100}%`,
-                      width: `${(t.duration / 30) * 100}%`,
-                    }}
-                  >
-                    <span className="text-[8px] font-bold uppercase truncate opacity-60">
-                      {t.name}
-                    </span>
-                  </div>
-                </div>
-              ))}
-            </div>
-          </ScrollArea>
-        </div>
-      </Card>
-    </div>
-  );
+  const [clips, setClips] = useState<Clip[]>([]);
+  const [busy, setBusy] = useState(false);
+  const [error, setError] = useState("");
+  const [progress, setProgress] = useState("");
+  const [output, setOutput] = useState<{ url: string; extension: string } | null>(null);
+  const videoRef = useRef<HTMLVideoElement>(null);
+  const canvasRef = useRef<HTMLCanvasElement>(null);
+  const urls = useRef(new Set<string>());
+  const cancelRef = useRef(false);
+  useEffect(() => () => { cancelRef.current = true; for (const url of urls.current) URL.revokeObjectURL(url); }, []);
+  const control = "rounded border border-white/30 bg-background px-3 py-2 focus-visible:outline focus-visible:outline-2 focus-visible:outline-cyan-300 disabled:opacity-50";
+  async function add(e: ChangeEvent<HTMLInputElement>) {
+    setError("");
+    for (const file of Array.from(e.target.files || [])) {
+      const url = URL.createObjectURL(file); urls.current.add(url);
+      try {
+        const meta = document.createElement("video"); meta.preload = "metadata";
+        await new Promise<void>((resolve, reject) => { meta.onloadedmetadata = () => resolve(); meta.onerror = () => reject(new Error(`Cannot decode ${file.name}.`)); meta.src = url; });
+        if (!Number.isFinite(meta.duration) || meta.duration <= 0) throw new Error(`Invalid duration: ${file.name}`);
+        setClips(prev => [...prev, { id: crypto.randomUUID(), name: file.name, url, duration: meta.duration, start: 0, end: meta.duration }]);
+        meta.removeAttribute("src"); meta.load();
+      } catch (e) { URL.revokeObjectURL(url); urls.current.delete(url); setError(e instanceof Error ? e.message : "Cannot open video."); }
+    }
+    e.target.value = "";
+  }
+  function update(id: string, field: "start" | "end", value: number) { setClips(prev => prev.map(c => c.id === id ? { ...c, [field]: value } : c)); }
+  async function exportVideo() {
+    if (!clips.length || busy) return;
+    if (clips.some(c => c.start < 0 || c.end > c.duration || c.end <= c.start)) { setError("Each clip needs a valid start and end time within its duration."); return; }
+    setBusy(true); setError(""); setOutput(null); cancelRef.current = false;
+    let workingVideo: HTMLVideoElement | undefined; let recorder: MediaRecorder | undefined; let audio: AudioContext | undefined; let stream: MediaStream | undefined; let timer = 0;
+    try {
+      if (!window.MediaRecorder || !HTMLCanvasElement.prototype.captureStream) throw new Error("This browser cannot export video. Use a current Chrome, Edge, or Firefox browser.");
+      const mime = ["video/webm;codecs=vp8,opus", "video/webm", "video/mp4"].find(t => MediaRecorder.isTypeSupported(t));
+      if (!mime) throw new Error("No supported video recording format in this browser.");
+      // Create a separate element for each export so AudioContext sources are never reused.
+      const video = document.createElement("video"); workingVideo = video; video.playsInline = true; video.preload = "auto";
+      const canvas = canvasRef.current!; const context = canvas.getContext("2d");
+      if (!context) throw new Error("Canvas is unavailable.");
+      canvas.width = 1280; canvas.height = 720;
+      stream = canvas.captureStream(30);
+      audio = new AudioContext(); await audio.resume();
+      const source = audio.createMediaElementSource(video); const destination = audio.createMediaStreamDestination(); source.connect(destination);
+      for (const track of destination.stream.getAudioTracks()) stream.addTrack(track);
+      const chunks: Blob[] = [];
+      recorder = new MediaRecorder(stream, { mimeType: mime, videoBitsPerSecond: 5_000_000 });
+      recorder.ondataavailable = e => { if (e.data.size) chunks.push(e.data); };
+      const stopped = new Promise<void>((resolve, reject) => { recorder!.onstop = () => resolve(); recorder!.onerror = () => reject(new Error("Video recording failed.")); });
+      stopped.catch(() => {});
+      let recordingStarted = false;
+      for (let index = 0; index < clips.length; index++) {
+        if (cancelRef.current) throw new Error("Export cancelled.");
+        const clip = clips[index];
+        if (recordingStarted) recorder.pause();
+        await new Promise<void>((resolve, reject) => { video.onloadeddata = () => resolve(); video.onerror = () => reject(new Error(`Cannot play ${clip.name}.`)); video.src = clip.url; video.load(); });
+        video.currentTime = clip.start;
+        if (clip.start > 0) await new Promise<void>(resolve => { video.onseeked = () => resolve(); });
+        const draw = () => {
+          context.fillStyle = "black"; context.fillRect(0, 0, canvas.width, canvas.height);
+          const scale = Math.min(canvas.width / video.videoWidth, canvas.height / video.videoHeight);
+          const width = video.videoWidth * scale; const height = video.videoHeight * scale;
+          context.drawImage(video, (canvas.width - width) / 2, (canvas.height - height) / 2, width, height);
+        };
+        draw();
+        if (!recordingStarted) { recorder.start(1000); recordingStarted = true; } else { recorder.resume(); }
+        await video.play();
+        setProgress(`Exporting clip ${index + 1} of ${clips.length}. Keep this tab visible.`);
+        await new Promise<void>((resolve, reject) => {
+          const tick = () => {
+            if (cancelRef.current) { video.pause(); reject(new Error("Export cancelled.")); return; }
+            draw();
+            if (video.currentTime >= clip.end || video.ended) { video.pause(); resolve(); return; }
+            if (video.error) { reject(new Error(`Playback failed for ${clip.name}.`)); return; }
+            timer = requestAnimationFrame(tick);
+          }; tick();
+        });
+      }
+      recorder.stop(); await stopped;
+      video.pause(); video.removeAttribute("src"); video.load();
+      if (cancelRef.current) throw new Error("Export cancelled.");
+      const blob = new Blob(chunks, { type: mime }); if (!blob.size) throw new Error("Export produced an empty file.");
+      const url = URL.createObjectURL(blob); urls.current.add(url); setOutput({ url, extension: mime.includes("mp4") ? "mp4" : "webm" }); setProgress("Export ready.");
+    } catch (e) { setError(e instanceof Error ? e.message : "Export failed."); setProgress(""); }
+    finally {
+      cancelAnimationFrame(timer);
+      if (workingVideo) { workingVideo.pause(); workingVideo.removeAttribute("src"); workingVideo.load(); }
+      if (recorder && recorder.state !== "inactive") recorder.stop();
+      stream?.getTracks().forEach(t => t.stop()); await audio?.close(); setBusy(false);
+    }
+  }
+  return <section className="h-full overflow-y-auto max-w-4xl mx-auto p-6 space-y-5" aria-labelledby="editor-title"><h1 id="editor-title" className="text-2xl font-semibold">Video editor</h1><p>Upload real clips, trim them, arrange their order, and export one video with the clips’ audio. Export runs in your browser at playback speed, at 1280 × 720. Source proportions are preserved with black borders.</p><label className="block">Add video clips<input className="block mt-2" type="file" accept="video/*" multiple onChange={add} disabled={busy} /></label>{error && <p role="alert" className="text-red-200">{error}</p>}<ol className="space-y-3">{clips.map((clip, index) => <li key={clip.id} className="border border-white/20 rounded p-3 space-y-3"><h2>{index + 1}. {clip.name} · {clip.duration.toFixed(1)}s</h2><div className="flex flex-wrap gap-3"><label>Start (seconds)<input className={`${control} block w-28`} type="number" min={0} max={clip.duration} step="0.1" value={clip.start} onChange={e => update(clip.id, "start", Number(e.target.value))} disabled={busy} /></label><label>End (seconds)<input className={`${control} block w-28`} type="number" min={0} max={clip.duration} step="0.1" value={clip.end} onChange={e => update(clip.id, "end", Number(e.target.value))} disabled={busy} /></label><button className={control} disabled={busy || index === 0} onClick={() => setClips(prev => { const next = [...prev]; [next[index - 1], next[index]] = [next[index], next[index - 1]]; return next; })}>Move up</button><button className={control} disabled={busy} onClick={() => { if (videoRef.current) { videoRef.current.src = clip.url; videoRef.current.currentTime = clip.start; } }}>Preview</button><button className={control} disabled={busy} onClick={() => setClips(prev => prev.filter(c => c.id !== clip.id))}>Remove</button></div></li>)}</ol><video ref={videoRef} controls className="w-full" aria-label="Source clip preview" /><canvas ref={canvasRef} className={busy ? "w-full" : "hidden"} aria-label="Export frames" /><div className="flex gap-3"><button className={control} disabled={busy || !clips.length} onClick={exportVideo}>{busy ? "Exporting…" : "Export combined video"}</button>{busy && <button className={control} onClick={() => { cancelRef.current = true; }}>Cancel export</button>}</div><p role="status">{progress}</p>{output && <><video src={output.url} controls className="w-full" aria-label="Exported video" /><a className="block underline" href={output.url} download={`studio-export.${output.extension}`}>Download exported video</a></>}</section>;
 }

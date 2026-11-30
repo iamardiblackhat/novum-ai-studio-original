@@ -39,40 +39,43 @@ import {
 } from "@/components/ui/sidebar";
 import { Button } from "@/components/ui/button";
 import { Badge } from "@/components/ui/badge";
-import { ThemeToggle } from "./theme-toggle";
 
 interface AppSidebarProps {
   activeSection: string;
   setActiveSection: (section: string) => void;
 }
 
-const commandItems = [
+type MenuItem = { id: string; title: string; icon: typeof Video; badge?: string };
+
+const commandItems: MenuItem[] = [
+  { id: "connections", title: "Connections", icon: Settings },
   { id: "dashboard", title: "Studio Dashboard", icon: LayoutDashboard, badge: "Main" },
   { id: "content-engine", title: "AI Command Chat", icon: PenTool },
   { id: "prompt-enhancer", title: "Prompt Optimizer", icon: Sparkles },
 ];
 
-const createItems = [
-  { id: "image-gen", title: "FLUX.2 Image Diffuser", icon: ImageIcon, badge: "Free" },
-  { id: "video-gen", title: "Wan 2.1 Video Studio", icon: Video, badge: "OSS" },
-  { id: "voice-clone", title: "Kokoro-82M Voice", icon: Mic, badge: "82M" },
+const createItems: MenuItem[] = [
+  { id: "agnes", title: "Agnes workspace", icon: Film },
+  { id: "image-gen", title: "Agnes Images", icon: ImageIcon },
+  { id: "video-gen", title: "Agnes Videos", icon: Video },
+  { id: "voice-clone", title: "Speech Studio", icon: Mic },
   { id: "music-gen", title: "MusicGen Studio", icon: Music },
-  { id: "documentary-montage", title: "75s Rain Documentary", icon: CloudRain, badge: "Cinematic" },
+  { id: "documentary-montage", title: "Combine video clips", icon: CloudRain },
   { id: "cartoon-gen", title: "Cartoon Episodes", icon: Film },
-  { id: "podcast", title: "Podcast Studio", icon: Radio },
-  { id: "web-builder", title: "Web & Code Architect", icon: Code2 },
+  { id: "podcast", title: "Speech Studio", icon: Radio },
+  { id: "web-builder", title: "HTML code assistant", icon: Code2 },
   { id: "video-edit", title: "Timeline Video Editor", icon: Scissors },
 ];
 
-const agentItems = [
+const agentItems: MenuItem[] = [
   { id: "ardi-sec", title: "ARDI Cybersecurity", icon: Shield, badge: "Defense" },
-  { id: "agents", title: "Autonomous Fleet", icon: Bot, badge: "Memory" },
-  { id: "workflows", title: "Workflows (n8n/Mastra)", icon: Workflow },
-  { id: "autonomous", title: "Autonomous Tasks", icon: Compass },
-  { id: "automations", title: "Event Automations", icon: Zap },
+  { id: "agents", title: "AI Chat", icon: Bot },
+  { id: "workflows", title: "Agnes manuscript workflow", icon: Workflow },
+  { id: "autonomous", title: "Video pipeline tasks", icon: Compass },
+  { id: "automations", title: "Video workflow triggers", icon: Zap },
 ];
 
-const resourceItems = [
+const resourceItems: MenuItem[] = [
   { id: "templates", title: "Templates", icon: LayoutTemplate },
   { id: "themes", title: "Themes & Visuals", icon: Palette },
   { id: "layouts", title: "Layouts Gallery", icon: Layers },
@@ -86,8 +89,8 @@ export function AppSidebar({
     <Sidebar className="border-r border-[rgba(87,241,239,0.15)] bg-[#07090e]/95 backdrop-blur-2xl">
       <SidebarHeader className="p-4 border-b border-[rgba(87,241,239,0.12)]">
         <div className="flex items-center justify-between">
-          <div
-            className="flex items-center gap-2.5 cursor-pointer group"
+          <button type="button" aria-label="Open studio dashboard"
+            className="flex items-center gap-2.5 cursor-pointer group focus-visible:outline focus-visible:outline-2 focus-visible:outline-cyan-300"
             onClick={() => setActiveSection("dashboard")}
           >
             <div className="relative flex h-9 w-9 items-center justify-center rounded-xl bg-[rgba(87,241,239,0.1)] border border-[rgba(87,241,239,0.3)] shadow-[0_0_15px_rgba(87,241,239,0.2)] group-hover:scale-105 transition-transform overflow-hidden">
@@ -103,15 +106,15 @@ export function AppSidebar({
             </div>
             <div>
               <div className="flex items-center gap-1.5">
-                <span className="text-sm font-black tracking-tight text-[#f3f4f8]">OMNELIA</span>
-                <span className="text-[10px] font-mono px-1.5 py-0.2 rounded bg-[rgba(87,241,239,0.15)] text-[#57f1ef] border border-[rgba(87,241,239,0.3)] font-bold">
-                  SI
+                <span className="text-sm font-serif italic font-semibold tracking-tight text-[#c7a0ff]">Omnelia</span>
+                <span className="text-sm font-serif italic font-semibold tracking-tight text-[#57f1ef]">SI</span>
+                <span className="text-[10px] font-mono px-1.5 py-0.2 rounded bg-[rgba(255,173,215,0.12)] text-[#ffadd7] border border-[rgba(255,173,215,0.3)] font-bold">
+                  STUDIO
                 </span>
               </div>
-              <div className="text-[10px] text-muted-foreground font-mono">Superintelligence Studio</div>
+              <div className="text-[10px] text-muted-foreground font-mono">Creative Studio</div>
             </div>
-          </div>
-          <ThemeToggle />
+          </button>
         </div>
       </SidebarHeader>
 

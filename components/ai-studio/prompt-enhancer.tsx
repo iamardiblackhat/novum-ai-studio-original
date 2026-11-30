@@ -1,5 +1,6 @@
 "use client";
 
+import { toast } from "sonner";
 import { useState } from "react";
 import {
   Sparkles,
@@ -79,7 +80,7 @@ export function PromptEnhancer() {
       setResults((prev) => [newResult, ...prev]);
       setInput("");
     } catch (err) {
-      console.error(err);
+      toast.error(err instanceof Error ? err.message : "Prompt enhancement failed.");
     } finally {
       setIsEnhancing(false);
     }

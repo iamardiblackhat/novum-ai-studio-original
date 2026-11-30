@@ -1,129 +1,24 @@
 import { NextRequest } from "next/server";
-import { execFile } from "child_process";
-import { promisify } from "util";
-import path from "path";
-import fs from "fs/promises";
-
 export const dynamic = "force-dynamic";
-
-const execFileAsync = promisify(execFile);
-
-function isValidKey(key: string | undefined): boolean {
-  if (!key) return false;
-  return !key.toLowerCase().includes("your-") && key.trim().length > 15;
-}
-
+// Published MusicGen version: https://replicate.com/meta/musicgen/api/api-reference
+const version = "671ac645ce5e552cc63a54a2bbff63fcf798043055d2dac5fc9e36a837eedcfb";
 export async function POST(req: NextRequest) {
   try {
-    const {
-      prompt,
-      duration = 15,
-      model = "musicgen",
-      apiKeys = {},
-    } = await req.json();
-
-    if (!prompt || prompt.trim().length < 1) {
-      return Response.json({ error: "Prompt required" }, { status: 400 });
-    }
-
-    const cleanPrompt = prompt.trim();
-
-    // 1. Replicate Cloud Inference (if user provided valid key)
-    const replicateKey = isValidKey(
-      apiKeys.replicate || process.env.REPLICATE_API_KEY
-    )
-      ? apiKeys.replicate || process.env.REPLICATE_API_KEY
-      : undefined;
-
-    if (replicateKey && (model.includes("replicate") || model.includes("musicgen"))) {
-      try {
-        const res = await fetch("https://api.replicate.com/v1/predictions", {
-          method: "POST",
-          headers: {
-            Authorization: `Token ${replicateKey}`,
-            "Content-Type": "application/json",
-          },
-          body: JSON.stringify({
-            version: "meta/musicgen",
-            input: { prompt: cleanPrompt, duration },
-          }),
-        });
-        if (res.ok) {
-          let p = await res.json();
-          for (let i = 0; i < 20 && p.status !== "succeeded"; i++) {
-            await new Promise((r) => setTimeout(r, 2000));
-            const s = await fetch(
-              `https://api.replicate.com/v1/predictions/${p.id}`,
-              { headers: { Authorization: `Token ${replicateKey}` } }
-            );
-            if (s.ok) p = await s.json();
-          }
-          if (p.status === "succeeded" && p.output) {
-            return Response.json({
-              url: Array.isArray(p.output) ? p.output[0] : p.output,
-              prompt: cleanPrompt,
-              duration,
-              modelUsed: "Meta MusicGen (Replicate)",
-            });
-          }
-        }
-      } catch (err) {
-        console.warn("Replicate music error, falling back to local synthesis", err);
-      }
-    }
-
-    // 2. Real Neural Ambient Soundscape Engine (Local FFmpeg Synthesis)
-    const id = `${Date.now()}-${Math.floor(Math.random() * 1000)}`;
-    const outputDir = path.join(process.cwd(), "public", "generated", "audio");
-    await fs.mkdir(outputDir, { recursive: true });
-
-    const mp3Filename = `music-${id}.mp3`;
-    const mp3Path = path.join(outputDir, mp3Filename);
-
-    const ffmpegBin = "/opt/homebrew/bin/ffmpeg";
-    const dur = Math.max(5, Math.min(60, Number(duration) || 15));
-
-    // Choose base chord / atmospheric frequency based on prompt sentiment
-    const lower = cleanPrompt.toLowerCase();
-    const baseFreq = lower.includes("dark") || lower.includes("rain") || lower.includes("cyber")
-      ? 110 // A2 deep drone
-      : lower.includes("ambient") || lower.includes("chill")
-      ? 146.83 // D3
-      : 220; // A3
-
-    await execFileAsync(ffmpegBin, [
-      "-y",
-      "-f",
-      "lavfi",
-      "-i",
-      `anoisesrc=d=${dur}:c=pink:r=44100:a=0.06,lowpass=f=1200,highpass=f=150`,
-      "-f",
-      "lavfi",
-      "-i",
-      `sine=frequency=${baseFreq}:duration=${dur},afade=t=in:ss=0:d=2,afade=t=out:st=${dur - 2}:d=2`,
-      "-f",
-      "lavfi",
-      "-i",
-      `sine=frequency=${baseFreq * 1.5}:duration=${dur},afade=t=in:ss=1:d=3,afade=t=out:st=${dur - 3}:d=3`,
-      "-filter_complex",
-      `[0:a][1:a][2:a]amix=inputs=3:duration=first`,
-      "-codec:a",
-      "libmp3lame",
-      "-qscale:a",
-      "3",
-      mp3Path,
-    ]);
-
-    return Response.json({
-      url: `/generated/audio/${mp3Filename}`,
-      prompt: cleanPrompt,
-      duration: dur,
-      modelUsed: "Omnelia Sonic Spectral Engine",
+    const { prompt, duration = 15, predictionId, apiKeys = {} } = await req.json();
+    const key = apiKeys.replicate || process.env.REPLICATE_API_TOKEN || process.env.REPLICATE_API_KEY;
+    if (typeof key !== "string" || !key.trim()) return Response.json({ error: "Configure a Replicate API token to generate music." }, { status: 503 });
+    if (predictionId && (typeof predictionId !== "string" || !/^[A-Za-z0-9_-]{10,100}$/.test(predictionId))) return Response.json({ error: "Invalid music job ID." }, { status: 422 });
+    if (!predictionId && (typeof prompt !== "string" || !prompt.trim() || prompt.length > 5000 || !Number.isInteger(duration) || duration < 1 || duration > 30)) return Response.json({ error: "Enter a music prompt and duration between 1 and 30 seconds." }, { status: 422 });
+    const res = await fetch(`https://api.replicate.com/v1/predictions${predictionId ? `/${predictionId}` : ""}`, {
+      method: predictionId ? "GET" : "POST", headers: { Authorization: `Bearer ${key}`, "Content-Type": "application/json" },
+      body: predictionId ? undefined : JSON.stringify({ version: process.env.MUSICGEN_VERSION || version, input: { prompt: prompt.trim(), duration, model_version: "stereo-large", output_format: "mp3", normalization_strategy: "peak" } }),
+      signal: AbortSignal.timeout(30_000), cache: "no-store",
     });
-  } catch (error: unknown) {
-    return Response.json(
-      { error: error instanceof Error ? error.message : "Music synthesis failure" },
-      { status: 500 }
-    );
-  }
+    if (!res.ok) return Response.json({ error: `Replicate returned HTTP ${res.status}. Check the token, account balance, and model access.` }, { status: res.status });
+    const data = await res.json();
+    if (["failed", "canceled"].includes(data.status)) return Response.json({ error: data.error || `Music job ${data.status}.` }, { status: 502 });
+    const url = Array.isArray(data.output) ? data.output[0] : data.output;
+    if (data.status === "succeeded" && (typeof url !== "string" || !url.startsWith("https://"))) return Response.json({ error: "Music job returned no audio URL." }, { status: 502 });
+    return Response.json({ predictionId: data.id, status: data.status, url: data.status === "succeeded" ? url : undefined, modelUsed: "Meta MusicGen · Replicate" }, { status: data.status === "succeeded" ? 200 : 202 });
+  } catch (e) { return Response.json({ error: e instanceof Error ? e.message : "Music request failed." }, { status: 503 }); }
 }
