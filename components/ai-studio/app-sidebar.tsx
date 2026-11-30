@@ -288,8 +288,8 @@ export function AppSidebar({
           <div className="flex items-center gap-2">
             <div className="h-2 w-2 rounded-full bg-[#57f1ef] animate-ping" />
             <div className="flex flex-col">
-              <span className="text-[11px] font-bold text-foreground">Omnelia SI Mesh</span>
-              <span className="text-[9px] text-muted-foreground font-mono">14 Free OSS Models</span>
+              <span className="text-[11px] font-bold text-foreground">Omnelia SI Studio</span>
+              <span className="text-[9px] text-muted-foreground font-mono">Connections and settings</span>
             </div>
           </div>
           <Button

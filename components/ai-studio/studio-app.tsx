@@ -192,9 +192,9 @@ export function StudioApp() {
           </header>
 
           {/* Main Workspace Stage */}
-          <main id="main-content" tabIndex={-1} className="flex-1 overflow-hidden relative bg-muted/10">
+          <div id="main-content" tabIndex={-1} className="flex-1 overflow-hidden relative bg-muted/10">
             {renderContent()}
-          </main>
+          </div>
         </SidebarInset>
       </div>
     </SidebarProvider>

@@ -39,6 +39,9 @@ async function post(route, body, expected) {
   assert.equal(proxy(new NextRequest('https://studio.example/')).status, 401);
   assert.equal(proxy(new NextRequest('https://studio.example/', { headers: { authorization: `Basic ${Buffer.from('studio:integration-check-password').toString('base64')}` } })).headers.get('x-middleware-next'), '1');
   assert.equal(proxy(new NextRequest('https://studio.example/api/video', { method: 'POST', headers: { origin: 'https://another.example' } })).status, 403);
+  const localWrite = new NextRequest('http://localhost:3000/api/chat', { method: 'POST', headers: { host: '127.0.0.1:3000', origin: 'http://127.0.0.1:3000', authorization: `Basic ${Buffer.from('studio:integration-check-password').toString('base64')}` } });
+  assert.equal(proxy(localWrite).headers.get('x-middleware-next'), '1');
+  checks.push('Same-origin writes survive Next development hostname normalization');
   if (oldToken === undefined) delete process.env.STUDIO_ACCESS_TOKEN; else process.env.STUDIO_ACCESS_TOKEN = oldToken;
   process.env.NODE_ENV = oldMode;
   checks.push('Hosted access: missing password blocked, wrong password blocked, correct password accepted, cross-site write blocked');

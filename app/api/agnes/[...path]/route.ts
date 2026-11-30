@@ -18,7 +18,7 @@ async function forward(req: NextRequest, context: Context) {
   }
   if (req.method !== "GET") {
     const origin = req.headers.get("origin");
-    if (origin && origin !== req.nextUrl.origin) {
+    if (origin && origin !== `${req.nextUrl.protocol}//${req.headers.get("host") || req.nextUrl.host}`) {
       return Response.json({ error: "Cross-site requests are not allowed." }, { status: 403 });
     }
   }

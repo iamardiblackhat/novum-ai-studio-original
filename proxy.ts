@@ -4,7 +4,7 @@ import { NextRequest, NextResponse } from "next/server";
 export function proxy(req: NextRequest) {
   if (!["GET", "HEAD", "OPTIONS"].includes(req.method)) {
     const origin = req.headers.get("origin");
-    if (origin && origin !== req.nextUrl.origin) return NextResponse.json({ error: "Cross-site request rejected." }, { status: 403 });
+    if (origin && origin !== `${req.nextUrl.protocol}//${req.headers.get("host") || req.nextUrl.host}`) return NextResponse.json({ error: "Cross-site request rejected." }, { status: 403 });
   }
   const password = process.env.STUDIO_ACCESS_TOKEN;
   const localHost = ["localhost", "127.0.0.1", "[::1]"].includes(req.nextUrl.hostname);
