@@ -14,7 +14,7 @@ export interface RunChatOptions {
 }
 
 export async function runChatStream({
-  model = "openai-large",
+  model = "auto-local",
   messages,
   apiKeys = {},
   onToken,
